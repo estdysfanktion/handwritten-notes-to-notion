@@ -1,0 +1,20 @@
+{
+  "name": "journal-to-notion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000 --no-autoupdate",
+    "dev:tunnel": "concurrently -n server,tunnel -c green,blue \"node server.js\" \"cloudflared tunnel --url http://localhost:3000 --no-autoupdate\""
+  },
+  "dependencies": {
+    "@notionhq/client": "^2.2.15",
+    "concurrently": "^9.2.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.73.1"
+  }
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Journal to Notion</title>
+    <style>
+      :root {
+        --bg: #f6f2ea;
+        --card: #ffffff;
+        --ink: #1b1b1b;
+        --accent: #1b7f79;
+        --muted: #6b6b6b;
+      }
+      body {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+        background: radial-gradient(circle at top, #fff9ef, var(--bg));
+        color: var(--ink);
+        display: flex;
+        justify-content: center;
+        padding: 40px 16px;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: var(--card);
+        border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+        padding: 28px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+      }
+      .upload {
+        display: block;
+        border: 2px dashed #d2c6b3;
+        padding: 20px;
+        border-radius: 14px;
+        text-align: center;
+        margin-bottom: 18px;
+      }
+      .upload input {
+        width: 100%;
+      }
+      button {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 22px;
+      }
+      button:disabled {
+        background: #a0b7b5;
+        cursor: not-allowed;
+      }
+      .status {
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Journal to Notion</h1>
+      <p>Upload a photo of your journal entry. A Notion page will be created with summary, action points, and the image.</p>
+      <form id="uploadForm">
+        <label class="upload">
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" />
+          <div id="fileHint">Tap to take a photo</div>
+        </label>
+        <button type="button" id="addMore">Add another photo</button>
+        <button type="submit">Create Notion Page</button>
+      </form>
+      <div class="status" id="status"></div>
+    </div>
+    <script>
+      const form = document.getElementById("uploadForm");
+      const statusEl = document.getElementById("status");
+      const cameraInput = document.getElementById("cameraInput");
+      const addMoreBtn = document.getElementById("addMore");
+      const fileHint = document.getElementById("fileHint");
+      const selectedFiles = [];
+
+      async function resizeImage(file) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSize = 1600;
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (blob) => resolve(new File([blob], file.name, { type: "image/jpeg" })),
+              "image/jpeg",
+              0.8
+            );
+          };
+          img.src = URL.createObjectURL(file);
+        });
+      }
+
+      function updateHint() {
+        const count = selectedFiles.length;
+        fileHint.textContent = count ? `${count} photo${count > 1 ? "s" : ""} selected` : "Tap to take a photo";
+      }
+
+      cameraInput.addEventListener("change", () => {
+        const files = Array.from(cameraInput.files || []);
+        if (files.length) {
+          selectedFiles.push(...files);
+          updateHint();
+        }
+        cameraInput.value = "";
+      });
+
+      addMoreBtn.addEventListener("click", () => {
+        cameraInput.click();
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        statusEl.textContent = "Uploading...";
+
+        const files = [...selectedFiles];
+        if (!files.length) {
+          statusEl.textContent = "Please select at least one image.";
+          return;
+        }
+
+        statusEl.textContent = "Preparing images...";
+        const resizedFiles = [];
+        for (const file of files) {
+          const resized = await resizeImage(file);
+          resizedFiles.push(resized);
+        }
+
+        const formData = new FormData();
+        for (const file of resizedFiles) {
+          formData.append("journal", file, file.name);
+        }
+
+        statusEl.textContent = "Uploading...";
+        const response = await fetch("/upload", { method: "POST", body: formData });
+
+        const result = await response.json();
+        if (!response.ok) {
+          statusEl.textContent = result.error || "Upload failed.";
+          return;
+        }
+
+        statusEl.textContent = "Done! Check your Notion database.";
+        selectedFiles.length = 0;
+        updateHint();
+      });
+    </script>
+  </body>
+</html>
