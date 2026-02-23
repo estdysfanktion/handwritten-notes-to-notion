@@ -1,10 +1,10 @@
 # Journal to Notion
 
-A small local web app that lets you upload a photo of a handwritten journal entry and creates a Notion page with:
+A small local web app that lets you upload photos of handwritten journal pages and creates a Notion page with:
 - Summary bullets
 - Action points
 - Full transcription
-- Original image (if a public URL is available)
+- Original images (if a public URL is available)
 
 ## Setup
 
@@ -28,6 +28,12 @@ cp .env.example .env
 - Copy the database ID into `NOTION_DATABASE_ID`.
   - The database ID is the long string in the URL after the workspace domain and before any `?` query.
 
+### OCR quality controls
+
+- `OCR_MODEL` controls handwriting extraction (default: `gpt-4o`).
+- `ANALYSIS_MODEL` controls grouping + summary/action generation (default: `gpt-4o-mini`).
+- The server pre-processes images (rotation, grayscale, normalization, sharpening) before OCR.
+
 ### Image attachment note
 
 The Notion API can only display an image if it’s hosted at a public URL. This app will use `PUBLIC_BASE_URL` if set, otherwise it will infer the base URL from the request (so a tunnel URL works automatically). If no public URL is available, the image block is skipped but the summary, actions, and transcription are still created.
@@ -44,7 +50,7 @@ Open `http://localhost:3000` and upload one or more photos.
 
 - Make sure your phone and computer are on the same network.
 - Open the page from your phone using your computer’s local IP, e.g. `http://192.168.1.10:3000`.
-- For the Notion image attachment to work from the phone, use a public URL (a tunnel is easiest).
+- For Notion image attachments from your phone, use a public URL (a tunnel is easiest).
 
 ### Cloudflare Tunnel (recommended)
 
@@ -56,6 +62,6 @@ That public URL will be used automatically for image attachments.
 
 ## Notes
 
-- Max image size is 10MB per image.
-- The web app resizes images on-device to speed up uploads.
-- If JSON parsing fails, the server returns the raw model output for troubleshooting.
+- Max upload size is 15MB per image.
+- The web app resizes images on-device with higher-quality settings for better OCR accuracy.
+- If JSON parsing fails, the server returns raw model output for troubleshooting.
