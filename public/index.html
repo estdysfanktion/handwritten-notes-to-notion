@@ -4,93 +4,335 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Journal to Notion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --bg: #f6f2ea;
-        --card: #ffffff;
-        --ink: #1b1b1b;
-        --accent: #1b7f79;
-        --muted: #6b6b6b;
+        --bg-top: #fef9ef;
+        --bg-mid: #f7efe2;
+        --bg-bottom: #ece3d7;
+        --card: rgba(255, 255, 255, 0.94);
+        --card-stroke: rgba(78, 58, 33, 0.12);
+        --ink: #1f1b16;
+        --ink-soft: #6b6054;
+        --brand: #1f7f74;
+        --brand-deep: #145d55;
+        --brand-soft: rgba(31, 127, 116, 0.13);
+        --danger: #b54848;
       }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
-        background: radial-gradient(circle at top, #fff9ef, var(--bg));
+        min-height: 100vh;
+        font-family: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
         color: var(--ink);
-        display: flex;
-        justify-content: center;
-        padding: 40px 16px;
+        background:
+          radial-gradient(1200px 700px at -10% -20%, rgba(255, 255, 255, 0.85) 0%, transparent 60%),
+          radial-gradient(900px 620px at 120% 10%, rgba(255, 213, 170, 0.28) 0%, transparent 64%),
+          linear-gradient(180deg, var(--bg-top), var(--bg-mid) 52%, var(--bg-bottom));
+        display: grid;
+        place-items: center;
+        padding: 28px 14px;
       }
+
       .card {
-        width: 100%;
-        max-width: 520px;
+        width: min(640px, 100%);
         background: var(--card);
-        border-radius: 18px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
-        padding: 28px;
+        border: 1px solid var(--card-stroke);
+        border-radius: 24px;
+        box-shadow: 0 20px 48px rgba(38, 28, 16, 0.16);
+        padding: 22px;
+        backdrop-filter: blur(2px);
+        animation: card-in 360ms ease-out;
       }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--brand-deep);
+        background: var(--brand-soft);
+        border: 1px solid rgba(31, 127, 116, 0.24);
+        padding: 7px 11px;
+        border-radius: 999px;
+      }
+
       h1 {
-        margin: 0 0 8px;
-        font-size: 28px;
+        font-family: "Fraunces", "Palatino Linotype", serif;
+        font-size: clamp(32px, 7vw, 48px);
+        line-height: 1.06;
+        margin: 14px 0 10px;
+        letter-spacing: -0.02em;
       }
-      p {
-        margin: 0 0 20px;
-        color: var(--muted);
+
+      .lead {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: clamp(15px, 3.6vw, 18px);
+        line-height: 1.6;
       }
+
+      form {
+        margin-top: 24px;
+      }
+
       .upload {
         display: block;
-        border: 2px dashed #d2c6b3;
-        padding: 20px;
-        border-radius: 14px;
-        text-align: center;
-        margin-bottom: 18px;
-      }
-      .upload input {
-        width: 100%;
-      }
-      button {
-        width: 100%;
-        padding: 12px 16px;
-        background: var(--accent);
-        color: white;
-        border: none;
-        border-radius: 10px;
-        font-size: 16px;
+        border: 2px dashed #cebca1;
+        border-radius: 18px;
+        padding: 20px 16px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 247, 236, 0.9));
         cursor: pointer;
-        margin-top: 22px;
+        transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
       }
+
+      .upload:hover {
+        border-color: #b9a47f;
+        transform: translateY(-1px);
+      }
+
+      .upload input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .upload-title {
+        font-weight: 700;
+        font-size: 18px;
+        line-height: 1.3;
+      }
+
+      .upload-subtitle {
+        color: var(--ink-soft);
+        margin-top: 5px;
+        font-size: 14px;
+      }
+
+      .file-hint {
+        margin-top: 12px;
+        color: var(--brand-deep);
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .selected-wrap {
+        margin-top: 14px;
+        border: 1px solid rgba(31, 127, 116, 0.22);
+        border-radius: 14px;
+        background: rgba(31, 127, 116, 0.05);
+        padding: 10px;
+      }
+
+      .selected-head {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--brand-deep);
+        margin-bottom: 8px;
+      }
+
+      .selected-list {
+        display: grid;
+        gap: 6px;
+      }
+
+      .selected-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.8);
+        font-size: 13px;
+      }
+
+      .selected-item-name {
+        color: #3f372d;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .selected-item-meta {
+        color: #7f7364;
+        flex-shrink: 0;
+      }
+
+      .actions {
+        display: grid;
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      button {
+        appearance: none;
+        width: 100%;
+        border: 0;
+        border-radius: 13px;
+        padding: 14px 18px;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
       button:disabled {
-        background: #a0b7b5;
         cursor: not-allowed;
+        opacity: 0.55;
+        transform: none;
       }
+
+      .btn-secondary {
+        color: var(--brand-deep);
+        background: rgba(31, 127, 116, 0.12);
+        border: 1px solid rgba(31, 127, 116, 0.24);
+      }
+
+      .btn-primary {
+        color: #f4fffc;
+        background: linear-gradient(180deg, #1f8d81, #176f65);
+        box-shadow: 0 10px 24px rgba(23, 111, 101, 0.26);
+      }
+
       .status {
         margin-top: 16px;
+        min-height: 22px;
         font-size: 14px;
-        color: var(--muted);
+        color: var(--ink-soft);
+      }
+
+      .status.is-error {
+        color: var(--danger);
+      }
+
+      .status.is-success {
+        color: var(--brand-deep);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @keyframes card-in {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 28px;
+        }
+
+        .actions {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .actions .btn-primary {
+          grid-column: 2;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="card">
-      <h1>Journal to Notion</h1>
-      <p>Upload a photo of your journal entry. A Notion page will be created with summary, action points, and the image.</p>
+    <main class="card">
+      <div class="eyebrow">Handwritten Notes to Notion</div>
+      <h1>Capture. Organize. Ship to Notion.</h1>
+      <p class="lead">
+        Take one or multiple journal photos. The app groups related pages, writes summary bullets, action points, and attaches the original images.
+      </p>
+
       <form id="uploadForm">
-        <label class="upload">
+        <label class="upload" for="cameraInput">
           <input id="cameraInput" type="file" accept="image/*" capture="environment" />
-          <div id="fileHint">Tap to take a photo</div>
+          <div class="upload-title">Take a photo</div>
+          <div class="upload-subtitle">Use your camera now, then add more pages if needed.</div>
+          <div class="file-hint" id="fileHint">No photos selected</div>
         </label>
-        <button type="button" id="addMore">Add another photo</button>
-        <button type="submit">Create Notion Page</button>
+
+        <section class="selected-wrap hidden" id="selectedWrap" aria-live="polite">
+          <div class="selected-head">Selected Photos</div>
+          <div class="selected-list" id="selectedList"></div>
+        </section>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="addMore">Add another photo</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Create Notion Page</button>
+        </div>
       </form>
+
       <div class="status" id="status"></div>
-    </div>
+    </main>
+
     <script>
       const form = document.getElementById("uploadForm");
       const statusEl = document.getElementById("status");
       const cameraInput = document.getElementById("cameraInput");
       const addMoreBtn = document.getElementById("addMore");
+      const submitBtn = document.getElementById("submitBtn");
       const fileHint = document.getElementById("fileHint");
+      const selectedWrap = document.getElementById("selectedWrap");
+      const selectedList = document.getElementById("selectedList");
       const selectedFiles = [];
+
+      function setStatus(message, type = "") {
+        statusEl.textContent = message;
+        statusEl.className = "status";
+        if (type) statusEl.classList.add(type);
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return "0 KB";
+        const kb = bytes / 1024;
+        return `${Math.max(1, Math.round(kb))} KB`;
+      }
+
+      function renderSelectedFiles() {
+        const count = selectedFiles.length;
+        fileHint.textContent = count ? `${count} photo${count > 1 ? "s" : ""} selected` : "No photos selected";
+
+        if (!count) {
+          selectedWrap.classList.add("hidden");
+          selectedList.innerHTML = "";
+          return;
+        }
+
+        selectedWrap.classList.remove("hidden");
+        selectedList.innerHTML = selectedFiles
+          .map((file, index) => {
+            const label = file.name || `Photo ${index + 1}`;
+            return `
+              <div class="selected-item">
+                <span class="selected-item-name">${label}</span>
+                <span class="selected-item-meta">${formatBytes(file.size)}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
 
       async function resizeImage(file) {
         return new Promise((resolve) => {
@@ -104,25 +346,27 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(
-              (blob) => resolve(new File([blob], file.name, { type: "image/jpeg" })),
+              (blob) => {
+                if (!blob) {
+                  resolve(file);
+                  return;
+                }
+                resolve(new File([blob], file.name || `photo-${Date.now()}.jpg`, { type: "image/jpeg" }));
+              },
               "image/jpeg",
               0.8
             );
           };
+          img.onerror = () => resolve(file);
           img.src = URL.createObjectURL(file);
         });
-      }
-
-      function updateHint() {
-        const count = selectedFiles.length;
-        fileHint.textContent = count ? `${count} photo${count > 1 ? "s" : ""} selected` : "Tap to take a photo";
       }
 
       cameraInput.addEventListener("change", () => {
         const files = Array.from(cameraInput.files || []);
         if (files.length) {
           selectedFiles.push(...files);
-          updateHint();
+          renderSelectedFiles();
         }
         cameraInput.value = "";
       });
@@ -133,39 +377,49 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        statusEl.textContent = "Uploading...";
 
-        const files = [...selectedFiles];
-        if (!files.length) {
-          statusEl.textContent = "Please select at least one image.";
+        if (!selectedFiles.length) {
+          setStatus("Please capture at least one photo.", "is-error");
           return;
         }
 
-        statusEl.textContent = "Preparing images...";
-        const resizedFiles = [];
-        for (const file of files) {
-          const resized = await resizeImage(file);
-          resizedFiles.push(resized);
+        try {
+          addMoreBtn.disabled = true;
+          submitBtn.disabled = true;
+
+          setStatus("Preparing images...");
+          const resizedFiles = [];
+          for (const file of selectedFiles) {
+            const resized = await resizeImage(file);
+            resizedFiles.push(resized);
+          }
+
+          const formData = new FormData();
+          for (const file of resizedFiles) {
+            formData.append("journal", file, file.name || `photo-${Date.now()}.jpg`);
+          }
+
+          setStatus("Uploading and creating Notion page...");
+          const response = await fetch("/upload", { method: "POST", body: formData });
+          const result = await response.json();
+
+          if (!response.ok) {
+            setStatus(result.error || "Upload failed.", "is-error");
+            return;
+          }
+
+          setStatus("Done. Your Notion page is ready.", "is-success");
+          selectedFiles.length = 0;
+          renderSelectedFiles();
+        } catch (error) {
+          setStatus("Network error. Please try again.", "is-error");
+        } finally {
+          addMoreBtn.disabled = false;
+          submitBtn.disabled = false;
         }
-
-        const formData = new FormData();
-        for (const file of resizedFiles) {
-          formData.append("journal", file, file.name);
-        }
-
-        statusEl.textContent = "Uploading...";
-        const response = await fetch("/upload", { method: "POST", body: formData });
-
-        const result = await response.json();
-        if (!response.ok) {
-          statusEl.textContent = result.error || "Upload failed.";
-          return;
-        }
-
-        statusEl.textContent = "Done! Check your Notion database.";
-        selectedFiles.length = 0;
-        updateHint();
       });
+
+      renderSelectedFiles();
     </script>
   </body>
 </html>
